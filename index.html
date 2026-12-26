@@ -16,7 +16,7 @@ button{font:inherit;color:inherit}.btn{min-height:48px;padding:0 18px;border:0;b
 .hero{background:var(--blue);color:#fff;padding-top:22px;padding-bottom:26px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}.top b{font-size:18px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:end;margin-top:14px}
 #soc{font-size:clamp(88px,25vw,150px);line-height:.95;font-weight:800;letter-spacing:-.04em}#soc small{font-size:.42em}#st{font-size:20px;font-weight:700;margin:6px 0 0}
-.eta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border-top:1px solid #ffffff59;margin-top:20px;padding-top:14px}.eta b{display:block;font-size:clamp(22px,6.4vw,34px);line-height:1.15;font-weight:800}.eta span{font-size:14px;color:#e3eaff}
+.eta{border-top:1px solid #ffffff59;margin-top:20px;padding-top:12px}.eta p{margin:0 0 2px;font-size:15px;color:#e3eaff}.eta div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) 98px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ffffff2e}.eta div:last-child{border:0}.eta b{font-size:clamp(21px,6vw,30px);line-height:1.2;font-weight:800;white-space:nowrap}.eta span{font-size:15px;color:#e3eaff}.eta span:last-child{text-align:right;white-space:nowrap;font-size:14px}
 .con{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.con .btn{background:#fff;color:#1d3fae}.con .q{background:none;color:#fff;border:1px solid #ffffff8c}#cm{margin:12px 0 0;font-size:15px}#cm:empty{display:none}
 .dot{display:inline-block;width:9px;height:9px;border-radius:9px;background:#8ff0c0;margin-right:7px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.35}}
 @media(max-width:640px){.main{grid-template-columns:minmax(0,1fr);gap:14px}}
@@ -65,8 +65,8 @@ $('soc').style.fontSize='';$('eta').hidden=false;const s=Math.min(100,l.c/CAP*10
 $('soc').innerHTML=n(s)+'<small>%</small>';$('st').textContent=ch?`Заряжается: ${n(w)} Вт, ${n(l.i,1)} А`:di?`Питает дом: ${n(w)} Вт, ${n(-l.i,1)} А`:'Ожидание, ток почти нулевой';
 $('when').innerHTML=on?'<i class="dot"></i>Сейчас, '+hm(l.t):'Данные на '+dt(l.t)+', '+hm(l.t);
 const a=(x,h,z)=>h>0?[x,dur(h),at(l.t,h)]:[x,z,''];
-const A=ch?[a('До полного заряда',(CAP-l.c)/l.i,'полная'),['Осталось принять',n(Math.max(0,CAP-l.c))+' А·ч','из '+n(CAP)]]:di?[a('До полного разряда',l.c/-l.i,'пустая'),a('До 10%',(l.c-CAP*.1)/-l.i,'уже ниже')]:[['Остаток',n(l.c)+' А·ч','из '+n(CAP)],['Напряжение',n(l.v,2)+' В','']];
-$('eta').innerHTML=A.map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b><span>${a[2]}</span></div>`).join('');pack(status(),s/100)}
+const A=ch?[a('До 100%',(CAP-l.c)/l.i,'полная'),['Принять',n(Math.max(0,CAP-l.c))+' А·ч','из '+n(CAP)]]:di?[50,20,10].map(p=>a('До '+p+'%',(l.c-CAP*p/100)/-l.i,'уже ниже')):[['Остаток',n(l.c)+' А·ч','из '+n(CAP)],['Напряжение',n(l.v,2)+' В','']];
+$('eta').innerHTML=(di?`<p>При текущем расходе ${n(w)} Вт заряд дойдёт</p>`:'')+A.map(a=>`<div><span>${a[0]}</span><b>${a[1]}</b><span>${a[2]}</span></div>`).join('');pack(status(),s/100)}
 function pack(S,s){const N=S.length||8,p=504/N,w=p-6.5;let g='';for(let k=0;k<N;k++){const x=8+k*p,h=150*s;
 g+=`<rect x="${x+w*.2}" y="16" width="${w*.2}" height="12" rx="2" fill="#cfd8ee"/><rect x="${x+w*.6}" y="16" width="${w*.2}" height="12" rx="2" fill="#aebbdc"/><rect x="${x}" y="26" width="${w}" height="172" rx="7" fill="#0f2f8c"/><rect x="${x}" y="26" width="${w}" height="12" rx="6" fill="#dfe6f7"/><rect x="${x+w*.08}" y="${192-h}" width="${w*.84}" height="${h}" rx="4" fill="${S[k]?.bad?'#ff9c85':'#bfe3ff'}"/><rect x="${x+w*.08}" y="${192-h}" width="${w*.16}" height="${h}" rx="4" fill="#ffffff70"/><text x="${x+w/2}" y="180" text-anchor="middle" fill="${h>20?'#0c1d57':'#fff'}" style="font-size:${Math.min(19,w*.6)}px;font-weight:800">${k+1}</text>`;
 if(k<N-1)g+=`<rect x="${x+w*.66}" y="11" width="${p*.66}" height="8" rx="3" fill="#e9b28c"/>`}$('pack').innerHTML=g}
