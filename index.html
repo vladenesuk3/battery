@@ -26,8 +26,8 @@ button{font:inherit;color:inherit}.btn{min-height:48px;padding:0 18px;border:0;b
 <div class="eta" id="eta"></div>
 <div class="con"><button class="btn" id="go">Подключить BMS</button><button class="btn q" id="anyb" hidden>Показать все устройства</button><button class="btn q" id="demo" hidden>Посмотреть пример</button></div><p id="cm" role="status"></p></div></section>
 
-<style>.rd{min-height:46px;font-size:15px}.rd b{font-size:18px}#g1{height:230px;touch-action:pan-y}#g2{height:150px;touch-action:pan-y}.key{display:flex;gap:18px;font-size:14px;color:var(--mut);flex-wrap:wrap}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}</style>
-<section class="band"><div class="in"><h2>Заряд и разряд</h2><div class="seg" id="rg"></div><div class="rd" id="rd"></div>
+<style>#rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center;font-weight:700}.nav button{height:44px;border:1px solid var(--line);border-radius:10px;background:none;font-size:24px;line-height:1;cursor:pointer}.nav button:disabled{opacity:.3}.sum{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:10px;margin:16px 0}.sum b{display:block;font-size:17px;font-weight:800;line-height:1.25;white-space:nowrap}.sum span{font-size:14px;color:var(--mut)}.rd{min-height:46px;font-size:15px}.rd b{font-size:18px}#g1{height:230px;touch-action:pan-y}#g2{height:150px;touch-action:pan-y}.key{display:flex;gap:18px;font-size:14px;color:var(--mut);flex-wrap:wrap}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:7px}</style>
+<section class="band"><div class="in"><h2>Заряд и разряд</h2><div class="seg" id="rg"></div><div class="nav"><button id="old" aria-label="Раньше">‹</button><span id="per"></span><button id="new" aria-label="Позже">›</button></div><div class="sum" id="sum"></div><div class="rd" id="rd"></div>
 <svg id="g1" role="img" aria-label="График уровня заряда"></svg><div class="key"><span><i style="background:var(--draw)"></i>заряжается</span><span><i style="background:var(--hot)"></i>разряжается</span><span id="kf"><i style="background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 8px)"></i>прогноз</span></div>
 <h3>Мощность, Вт</h3><svg id="g2" role="img" aria-label="График мощности"></svg></div></section>
 
@@ -50,7 +50,7 @@ const dt=t=>{const d=new Date(t);return p2(d.getDate())+'.'+p2(d.getMonth()+1)},
 const st=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${hm(t)}:${p2(d.getSeconds())}`};
 const dur=h=>{const m=Math.round(h*60),H=Math.floor(m/60);return H>=72?n(h/24,1)+' дн.':H?H+' ч '+(m%60)+' мин':m+' мин'},at=(t,h)=>(h>20?dt(t+h*36e5)+' ':'')+'в '+hm(t+h*36e5);
 // Запись: [время, событие, № макс, № мин, Vмакс, Vмин, В, А, А·ч, °C, °C MOS]
-let dev=ls.get('bat.dev',''),CAP=ls.get('bat.cap',280),ADD=[],R=[],LIVE=[],X=null,CL=null,on=false,demo=false,rng=ls.get('bat.rng2',2),ema=null,cur=null;
+let dev=ls.get('bat.dev',''),CAP=ls.get('bat.cap',280),ADD=[],R=[],LIVE=[],X=null,CL=null,on=false,demo=false,rng=ls.get('bat.rng3',3),ema=null,cur=null;
 const key=()=>'bat.add'+(dev?'.'+dev:'');
 function rebuild(){const m=new Map;for(const r of(demo?[]:SEED).concat(ADD))m.set(r[0]+r[1],r);R=[...m.values()].map(r=>({t:T(r[0]),e:r[1],mx:r[2],mn:r[3],a:r[4],b:r[5],v:r[6],i:r[7],c:r[8],tp:r[9],mos:r[10]})).sort((x,y)=>x.t-y.t)}
 function save(){if(demo)return true;if(ADD.length>16000){const lim=st(Date.now()-3*864e5);let q='';ADD=ADD.filter(r=>{if(r[0]>lim||r[1])return true;const k=r[0].slice(0,15);if(k===q)return false;q=k;return true}).slice(-15000)}return ls.set(key(),ADD)}
@@ -71,19 +71,24 @@ function pack(S,s){const N=S.length||8,p=504/N,w=p-6.5;let g='';for(let k=0;k<N;
 g+=`<rect x="${x+w*.2}" y="16" width="${w*.2}" height="12" rx="2" fill="#cfd8ee"/><rect x="${x+w*.6}" y="16" width="${w*.2}" height="12" rx="2" fill="#aebbdc"/><rect x="${x}" y="26" width="${w}" height="172" rx="7" fill="#0f2f8c"/><rect x="${x}" y="26" width="${w}" height="12" rx="6" fill="#dfe6f7"/><rect x="${x+w*.08}" y="${192-h}" width="${w*.84}" height="${h}" rx="4" fill="${S[k]?.bad?'#ff9c85':'#bfe3ff'}"/><rect x="${x+w*.08}" y="${192-h}" width="${w*.16}" height="${h}" rx="4" fill="#ffffff70"/><text x="${x+w/2}" y="180" text-anchor="middle" fill="${h>20?'#0c1d57':'#fff'}" style="font-size:${Math.min(19,w*.6)}px;font-weight:800">${k+1}</text>`;
 if(k<N-1)g+=`<rect x="${x+w*.66}" y="11" width="${p*.66}" height="8" rx="3" fill="#e9b28c"/>`}$('pack').innerHTML=g}
 
-const RG=[['10 мин',1/144],['1 час',1/24],['24 часа',1],['3 дня',3],['7 дней',7],['30 дней',30]];let P=[],SC=null;
+const RG=[['1 час',1/24],['6 часов',.25],['12 часов',.5],['Сутки',1],['7 дней',7],['30 дней',30]];let off=0;let P=[],SC=null;
 function charts(){$('rg').innerHTML=RG.map((r,i)=>`<button data-i="${i}" aria-pressed="${i===rng}">${r[0]}</button>`).join('');
-const l=L(),span=RG[rng][1]*864e5,now=l?l.t:Date.now(),s0=Math.max(now-span,rng>2&&R.length?R[0].t:0);P=R.concat(rng<2?LIVE:[]).filter(r=>r.t>=s0&&r.c!=null).sort((a,b)=>a.t-b.t);if(on&&l)P.push(l);
-const g1=$('g1'),g2=$('g2'),W=g1.clientWidth||340,H=230,x0=40,x1=W-6,gap=rng<2?18e4:9*36e5;
-if(P.length<2){SC=null;$('kf').hidden=true;$('rd').textContent='';g1.innerHTML=`<text x="0" y="110" fill="var(--mut)">${on?'Идёт запись, график появится через минуту':'За этот период записей нет'}</text>`;g2.innerHTML='';return}
-let fh=0,to=0;if(rng>1&&rng<5&&Math.abs(l.i)>.3){to=l.i>0?CAP:0;const h=(to-l.c)/l.i;fh=Math.min(h*36e5,span*.3);to=l.c+l.i*fh/36e5}$('kf').hidden=!fh;
-const e=now+fh,Xx=t=>x0+(t-s0)/(e-s0)*(x1-x0);let lo=0,hi=100;if(rng<2){const y=P.map(p=>p.c/CAP*100);lo=Math.max(0,Math.floor(Math.min(...y)-1));hi=Math.min(100,Math.ceil(Math.max(...y)+1))}
+const l0=L(),span=RG[rng][1]*864e5,gap=rng<1?72e5:9*36e5,now=(l0?l0.t:Date.now())-off*span,s0=now-span,all=R.concat(rng<1?LIVE:[]).filter(r=>r.c!=null).sort((a,b)=>a.t-b.t);
+P=all.filter(r=>r.t>=s0&&r.t<=now);if(on&&l0&&!off)P.push(l0);
+const mid=t=>{let a,b;for(const r of all)if(r.t<t)a=r;else if(!b&&r.t>t)b=r;return a&&b&&b.t-a.t<=gap?{...a,t,e:'',c:a.c+(b.c-a.c)*(t-a.t)/(b.t-a.t)}:null},m0=mid(s0),m1=off?mid(now):null;if(m0)P.unshift(m0);if(m1)P.push(m1);
+$('old').disabled=!all.length||s0<=all[0].t;$('new').disabled=!off;$('per').textContent=rng<4?dt(s0)+' '+hm(s0)+' – '+(dt(s0)===dt(now)?'':dt(now)+' ')+hm(now):dt(s0)+' – '+dt(now);
+let qi=0,qo=0;for(let k=1;k<P.length;k++){if(P[k].t-P[k-1].t>gap)continue;const q=(P[k].c-P[k-1].c)*P[k].v/1e3;q>0?qi+=q:qo-=q}
+$('sum').innerHTML=P.length<2?'':`<div><b>${n(P[0].c/CAP*100)}% → ${n(P[P.length-1].c/CAP*100)}%</b><span>уровень заряда</span></div><div><b>${n(qi,1)} кВт·ч</b><span>заряжено</span></div><div><b>${n(qo,1)} кВт·ч</b><span>израсходовано</span></div>`;const l=P[P.length-1];
+const g1=$('g1'),g2=$('g2'),W=g1.clientWidth||340,H=230,x0=40,x1=W-6;
+if(P.length<2){SC=null;$('kf').hidden=true;$('rd').textContent='';g1.innerHTML=`<text x="0" y="110" fill="var(--mut)">${on&&!off?'Идёт запись, график появится через минуту':'За этот период записей нет'}</text>`;g2.innerHTML='';return}
+let fh=0,to=0;if(!off&&rng>0&&rng<5&&Math.abs(l.i)>.3){to=l.i>0?CAP:0;const h=(to-l.c)/l.i;fh=Math.min(h*36e5,span*.3);to=l.c+l.i*fh/36e5}$('kf').hidden=!fh;
+const e=now+fh,Xx=t=>x0+(t-s0)/(e-s0)*(x1-x0);let lo=0,hi=100;if(rng<1){const y=P.map(p=>p.c/CAP*100);lo=Math.max(0,Math.floor(Math.min(...y)-1));hi=Math.min(100,Math.ceil(Math.max(...y)+1))}
 const Y=v=>12+(hi-v)/(hi-lo||1)*(H-38);let g='';for(const v of[lo,(lo+hi)/2,hi])g+=`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mut)">${n(v,v%1?1:0)}%</text>`;
 const seg={1:'',0:''},area=[];for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];if(b.t-a.t>gap)continue;const up=b.c===a.c?b.i>=0:b.c>a.c,A=`${Xx(a.t).toFixed(1)} ${Y(a.c/CAP*100).toFixed(1)}`,B=`${Xx(b.t).toFixed(1)} ${Y(b.c/CAP*100).toFixed(1)}`;seg[+up]+=`M${A}L${B}`;area.push([up,`M${Xx(a.t).toFixed(1)} ${H-26}L${A}L${B}V${H-26}Z`])}
 for(const u of[1,0]){const c=u?'var(--draw)':'var(--hot)';g+=`<path d="${area.filter(a=>+a[0]===u).map(a=>a[1]).join('')}" fill="${c}" opacity=".13"/><path d="${seg[u]}" stroke="${c}" stroke-width="3" stroke-linecap="round" fill="none"/>`}
 if(fh)g+=`<path d="M${Xx(now)} ${Y(l.c/CAP*100)}L${Xx(e)} ${Y(to/CAP*100)}" stroke="var(--mut)" stroke-width="2.5" stroke-dasharray="5 5"/>`;
 g+=`<circle cx="${Xx(now)}" cy="${Y(l.c/CAP*100)}" r="5.5" fill="var(--ink)"/>`;
-const ax=h=>{const c=W<500?3:6;let q='';for(let i=0;i<=c;i++){const t=s0+(e-s0)*i/c;q+=`<text x="${x0+(x1-x0)*i/c}" y="${h}" fill="var(--mut)" text-anchor="${i?i===c?'end':'middle':'start'}">${rng<3?hm(t):dt(t)}</text>`}return q};
+const ax=h=>{const c=W<500?3:6;let q='';for(let i=0;i<=c;i++){const t=s0+(e-s0)*i/c;q+=`<text x="${x0+(x1-x0)*i/c}" y="${h}" fill="var(--mut)" text-anchor="${i?i===c?'end':'middle':'start'}">${rng<4?hm(t):dt(t)}</text>`}return q};
 g1.innerHTML=g+ax(H-5)+`<path id="h1" stroke="var(--ink)" d=""/>`;
 const pw=P.map(p=>p.i*p.v),M=Math.max(100,...pw),m=Math.min(-100,...pw),Z=v=>10+(M-v)/(M-m)*106;let q='';for(const v of[M,0,m])q+=`<path d="M${x0} ${Z(v)}H${x1}" stroke="var(--line)"/><text x="${x0-6}" y="${Z(v)+4}" text-anchor="end" fill="var(--mut)">${Math.abs(v)>=1e3?n(Math.abs(v)/1e3,1)+'к':n(Math.abs(v))}</text>`;
 let up='',dn='';for(let k=0;k<P.length;k++){const a=P[k],b=P[k+1],z=!b||b.t-a.t>gap?Xx(a.t)+1.5:Xx(b.t),x=Xx(a.t),d=`M${x.toFixed(1)} ${Z(0)}V${Z(pw[k]).toFixed(1)}H${Math.max(z,x+.8).toFixed(1)}V${Z(0)}Z`;pw[k]>0?up+=d:dn+=d}
@@ -145,7 +150,8 @@ function help(){$('cm').innerHTML=HOSTED?'Этот браузер не умее�
 function ui(){$('go').textContent=on||want?'Отключить':'Подключить BMS';$('anyb').hidden=on||want||!navigator.bluetooth;$('demo').hidden=on||want||demo||!!R.length}
 $('go').onclick=()=>on||want?stop():start(false);$('anyb').onclick=()=>start(true);
 $('demo').onclick=()=>{demo=true;CAP=280;ADD=[];let c=150,m=st;const e=Date.now();for(let t=e-3*864e5;t<=e;t+=6e5){const h=new Date(t).getHours(),up=h>=9&&h<14,i=up&&c<276?30:-(6+7*(h>17)+3*Math.sin(t/9e6));c=Math.min(279,Math.max(30,c+i/6));ADD.push([m(t),'',2,5,3.31+i/900,3.302+i/900,26.4+i/90,+i.toFixed(1),+c.toFixed(1),24,28])}CL={t:m(e),i:-9,v:[3.304,3.306,3.305,3.303,3.302,3.305,3.304,3.305]};rebuild();ui();all();msg('Это выдуманные данные для примера. После подключения их сменят ваши.')};
-$('rg').onclick=e=>{const b=e.target.closest('button');if(b){rng=+b.dataset.i;cur=null;ls.set('bat.rng2',rng);charts()}};
+$('rg').onclick=e=>{const b=e.target.closest('button');if(b){rng=+b.dataset.i;cur=null;off=0;ls.set('bat.rng3',rng);charts()}};
+for(const[b,d]of[['old',1],['new',-1]])$(b).onclick=()=>{off=Math.max(0,off+d);cur=null;charts()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(demo){demo=false;open()}const rows=[];let full=0;for(const s of(await f.text()).split(/\r?\n/)){const c=s.split(',').map(x=>x.trim());if(c.length<17||!/^20\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/.test(c[0])||c[0]<'2021'||c[1]==='Boot')continue;const q=[8,9,10,11,12,14,16].map(i=>+c[i]);if(q.every(Number.isFinite)){rows.push([c[0],c[1]==='Time calibration'?'':c[1].slice(0,60),+c[6]+1,+c[7]+1,...q]);full=+c[13]||full}}
 if(!rows.length)$('fm').textContent='В файле нет записей журнала JK BMS.';else{const lim=SEED.length?SEED[0][0]:'',k=new Set(SEED.concat(ADD).map(r=>r[0].slice(0,18)+r[1])),w=rows.filter(r=>{const q=r[0].slice(0,18)+r[1];return r[0]>=lim&&!k.has(q)&&k.add(q)});ADD=ADD.concat(w).sort((a,b)=>a[0]<b[0]?-1:1);if(full&&!on){CAP=full;ls.set('bat.cap',CAP)}const ok=save();rebuild();ui();all();$('fm').textContent=(w.length?'Добавлено записей: '+w.length+'.':'Новых записей в файле нет.')+(ok?'':' Браузер не сохранил их, после закрытия файл нужно выбрать снова.')}}catch{$('fm').textContent='Не удалось прочитать файл.'}e.target.value=''};
 open();ui();all();if(!navigator.bluetooth)help();
